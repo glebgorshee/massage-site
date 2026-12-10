@@ -4,7 +4,7 @@
 Запуск: python3 paid/build_pdf.py [slug ...]   → paid/dist/*.pdf
 Контент клиента по существу не меняется — только структура и оформление."""
 
-import os, re, sys, zipfile
+import os, re, struct, sys, zipfile
 import xml.etree.ElementTree as ET
 
 from reportlab.lib.pagesizes import A5
@@ -641,6 +641,27 @@ def extract_media(fn, slug):
             rels[rid] = out
     return rels
 
+def emf_text(path):
+    """Если Word сохранил текстовый блок как EMF-метафайл, достаём текст из EMR_EXTTEXTOUTW."""
+    if not path.lower().endswith('.emf'):
+        return ''
+    try:
+        data = open(path, 'rb').read()
+    except OSError:
+        return ''
+    pos, chunks = 0, []
+    while pos + 8 <= len(data):
+        rtype, rsize = struct.unpack_from('<II', data, pos)
+        if rsize < 8 or pos + rsize > len(data):
+            break
+        if rtype == 84 and pos + 52 <= len(data):  # EMR_EXTTEXTOUTW
+            nchars, offstr = struct.unpack_from('<II', data, pos + 44)
+            end = pos + offstr + nchars * 2
+            if offstr >= 52 and end <= pos + rsize:
+                chunks.append(data[pos + offstr:end].decode('utf-16le', 'replace'))
+        pos += rsize
+    return ''.join(chunks).strip()
+
 def docx_paragraphs(fn, slug=''):
     rels = extract_media(fn, slug) if slug else {}
     with zipfile.ZipFile(fn) as z:
@@ -665,7 +686,11 @@ def docx_paragraphs(fn, slug=''):
         lines.append((''.join(cur), bolds))
         for text, bl in lines:
             if text.startswith('\x00IMG\x00'):
-                out.append((False, False, False, text))
+                embedded = emf_text(text[5:])
+                if embedded:
+                    out.append((False, True, False, embedded))
+                else:
+                    out.append((False, False, False, text))
                 continue
             t = text.strip()
             if not t: continue
