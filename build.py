@@ -43,17 +43,24 @@ VIDEO = {
 # Ссылки оплаты (Робокасса). Пока пусто — кнопки ведут в мессенджеры.
 # Как появятся: вписать сюда slug → ссылка, и весь сайт переключится на приём оплаты.
 PAY = {
-    # Проверено 21.08.2026 — все открываются, суммы совпадают.
     # ВНИМАНИЕ: ссылка меняется при любом сохранении виджета в Робокассе.
     # После правок в кабинете нужно взять новые ссылки и обновить здесь.
-    'pitanie':  'https://auth.robokassa.ru/merchant/Invoice/DVQtw5iSyU6ljz0gCXb44Q',   # 1 490 ₽
-    'zhivot':   'https://auth.robokassa.ru/merchant/Invoice/r9kIGoekzUuaJsz3BYOS4w',   # 1 990 ₽
-    'limfa':    'https://auth.robokassa.ru/merchant/Invoice/4kdYuGB9LE-wvMjgvOXggw',   # 990 ₽
-    'tubazh':   'https://auth.robokassa.ru/merchant/Invoice/cw9UuLQa-k625fWDwOz2Fg',   # 2 490 ₽
-    'parazity': 'https://auth.robokassa.ru/merchant/Invoice/0TUEqNhxhUOyET23I6acJA',   # 2 990 ₽
-    'kurs':     'https://auth.robokassa.ru/merchant/Invoice/b89cZaaTBkiDRNgC5Fs1Iw',   # 14 990 ₽
-    'osoznannoe-utro': 'https://auth.robokassa.ru/merchant/Invoice/FBncRWElVku9_S-q0h6hgw',  # 990 ₽
-    'lopatka': 'https://auth.robokassa.ru/merchant/Invoice/6tpCNibJT0mSBFpckMapkg',  # 1 490 ₽
+    # 18.12.2026: старые 4 ссылки (pitanie/zhivot/tubazh/parazity) отдали ошибку 51 после того,
+    # как в Робокассе сохранили новые цены (1990/2990/3490/3990 ₽), а Андрей попросил цены пока не менять.
+    # Временно переключены на фолбэк в WhatsApp/Telegram со старыми ценами.
+    # Новые живые ссылки из кабинета (на случай если Андрей решит включить повышенные цены):
+    #   pitanie  1 990 ₽: https://auth.robokassa.ru/merchant/Invoice/wK4cZ4-vN0mv56XIBFswvQ
+    #   zhivot   2 990 ₽: https://auth.robokassa.ru/merchant/Invoice/Ug-WbWyv1kW5NPdeprDzQA
+    #   tubazh   3 490 ₽: https://auth.robokassa.ru/merchant/Invoice/t6kpyxKN_Um4eJWoLhVFYw
+    #   parazity 3 990 ₽: https://auth.robokassa.ru/merchant/Invoice/xq038p8vKkqT3fxIxIW_MA
+    'pitanie':  None,  # старая DVQtw5iSyU6ljz0gCXb44Q (1 490 ₽) -> error 51
+    'zhivot':   None,  # старая r9kIGoekzUuaJsz3BYOS4w (1 990 ₽) -> error 51
+    'limfa':    'https://auth.robokassa.ru/merchant/Invoice/4kdYuGB9LE-wvMjgvOXggw',   # 990 ₽ (живая)
+    'tubazh':   None,  # старая cw9UuLQa-k625fWDwOz2Fg (2 490 ₽) -> error 51
+    'parazity': None,  # старая 0TUEqNhxhUOyET23I6acJA (2 990 ₽) -> error 51
+    'kurs':     'https://auth.robokassa.ru/merchant/Invoice/b89cZaaTBkiDRNgC5Fs1Iw',   # 14 990 ₽ (живая)
+    'osoznannoe-utro': 'https://auth.robokassa.ru/merchant/Invoice/FBncRWElVku9_S-q0h6hgw',  # 990 ₽ (живая)
+    'lopatka': 'https://auth.robokassa.ru/merchant/Invoice/6tpCNibJT0mSBFpckMapkg',  # 1 490 ₽ (живая)
 }
 
 MORNING_SLUG = 'osoznannoe-utro'
