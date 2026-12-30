@@ -47,6 +47,7 @@ DOCS = {
     'limfa':    dict(title='Лимфодренажный протокол', sub='30-дневная система очищения и снятия отёчности'),
     'tubazh':   dict(title='Тюбажная система очищения', sub='Три вида тюбажей для печени и жёлчного пузыря'),
     'pechen':   dict(title='Здоровая печень и жёлчный пузырь', sub='Тюбажная система очищения · оздоровление · психосоматика'),
+    'zheludok': dict(title='Здоровый желудок и поджелудочная железа', sub='Восстановление слизистой и кислотности · психосоматика · проекционные зоны'),
     'parazity': dict(title='Антипаразитарная чистка', sub='Безмедикаментозная программа на 2,5–3 месяца'),
     'kurs':     dict(title='Курс по восстановлению ЖКТ', sub='Полная система оздоровления всех систем организма и антипаразитарная чистка'),
 }
@@ -791,7 +792,41 @@ def classify(paras, slug):
             items.append(('note', t))
         else:
             items.append(('p', t))
-    return merge_fragments(items)
+    items = merge_fragments(items)
+    if slug == 'zheludok':
+        # В исходнике заголовки подтем стоят в начале абзаца (жирным) без переноса —
+        # выделяем их визуально, сохраняя 100% текста автора.
+        lead_h3 = [
+            'Проекционные (основные) зоны желудка на теле:',
+            'Бактериофаги.',
+            'Бальзам Болотова.',
+            'Коррекция питания.',
+            'Висцеральная терапия (либо самомассаж живота)',
+            'Психосоматика.',
+            'Основные проекционные зоны на теле:',
+        ]
+        split_items = [('h2', 'Здоровый желудок')]
+        for kind, t in items:
+            if kind == 'p' and t.startswith('Поджелудочная железа'):
+                split_items.append(('h2', 'Поджелудочная железа'))
+                split_items.append(('p', t))
+                continue
+            matched = False
+            if kind == 'p':
+                for pref in lead_h3:
+                    if t.startswith(pref):
+                        rest = t[len(pref):].strip()
+                        if rest and pref.endswith(':') and rest[0].islower():
+                            rest = rest[0].upper() + rest[1:]
+                        split_items.append(('h3', pref.rstrip('.:')))
+                        if rest:
+                            split_items.append(('p', rest))
+                        matched = True
+                        break
+            if not matched:
+                split_items.append((kind, t))
+        return split_items
+    return items
 
 # ---------------------------------------------------------------- страницы
 def paint_bg(cv):
@@ -891,7 +926,7 @@ def build(slug):
                 i = j
             else:
                 story.append(Paragraph(esc(t.upper()), ParagraphStyle(
-                    'h3', parent=S_CARD_H, spaceBefore=3 * mm, spaceAfter=2.5 * mm)))
+                    'h3', parent=S_CARD_H, spaceBefore=3 * mm, spaceAfter=2.5 * mm, keepWithNext=True)))
                 i += 1
         elif kind == 'li':
             lis, j = [], i
@@ -965,6 +1000,7 @@ EXPORT_NAMES = {
     'limfa': 'Лимфодренажный протокол.pdf',
     'tubazh': 'Тюбажная система очищения.pdf',
     'pechen': 'Здоровая печень и жёлчный пузырь.pdf',
+    'zheludok': 'Здоровый желудок и поджелудочная железа.pdf',
     'parazity': 'Антипаразитарная чистка.pdf',
     'kurs': 'Курс по восстановлению ЖКТ.pdf',
 }

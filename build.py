@@ -21,8 +21,7 @@ BRAND = 'Андрей Булатный'
 BRAND_FULL = 'Клуб восстановления Андрея Булатного'
 BRAND_SUB = 'клуб восстановления'
 TG = 'https://t.me/MassageTaganka'
-# TODO: заменить на URL Telegram-канала Андрея, как только пришлёт ссылку
-TG_CHANNEL = 'https://t.me/MassageTaganka'
+TG_CHANNEL = 'https://t.me/Andrey_Bulatniy'
 SITE = 'https://bulatny.ru'          # основной адрес, для canonical и Success URL кассы
 INN = '505601883579'
 OGRNIP = '323508100135643'
@@ -34,6 +33,7 @@ FILES = {
     'limfa':    ('limfa-1ccde28a31.pdf',    'Лимфодренажный протокол.pdf'),
     'tubazh':   ('tubazh-453dce99c7.pdf',   'Здоровая печень и жёлчный пузырь.pdf'),
     'pechen':   ('pechen-8f3c1e7b2a.pdf',   'Здоровая печень и жёлчный пузырь.pdf'),
+    'zheludok': ('zheludok-6d2f8a1e4c.pdf', 'Здоровый желудок и поджелудочная железа.pdf'),
     'parazity': ('parazity-273857cc4f.pdf', 'Антипаразитарная чистка.pdf'),
     'kurs':     ('kurs-4a807ab6af.pdf',     'Курс по восстановлению ЖКТ.pdf'),
 }
@@ -48,12 +48,13 @@ VIDEO = {
 PAY = {
     # ВНИМАНИЕ: ссылка меняется при любом сохранении виджета в Робокассе.
     # После правок в кабинете нужно взять новые ссылки и обновить здесь.
-    # 31.12.2026: Рацион стал бесплатным бонусом; Печень (2 990 ₽), Желудок (2 490 ₽),
-    # Самомассаж (1 990 ₽) и Сопровождение (19 990 ₽) ждут актуальных ссылок Робокассы.
+    # 31.12.2026: Рацион стал бесплатным бонусом; Сопровождение (19 990 ₽) по решению Андрея
+    # идёт напрямую через мессенджеры; Самомассаж (1 990 ₽), Печень (2 990 ₽) и Желудок (2 490 ₽)
+    # ждут новых ссылок Робокассы.
     'pitanie':  None,  # бесплатно
-    'zhivot':   None,  # 1 990 ₽ — ждёт новой ссылки Робокассы
+    'zhivot':   None,  # 1 990 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/zhivot/)
     'pechen':   None,  # 2 990 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/pechen/)
-    'zheludok': None,  # 2 490 ₽ — ждёт .docx и новой ссылки Робокассы (выдача: /spasibo/zheludok/)
+    'zheludok': None,  # 2 490 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/zheludok/)
     'kurs':     'https://auth.robokassa.ru/merchant/Invoice/b89cZaaTBkiDRNgC5Fs1Iw',   # 14 990 ₽ (живая)
     'osoznannoe-utro': 'https://auth.robokassa.ru/merchant/Invoice/FBncRWElVku9_S-q0h6hgw',  # 990 ₽ (живая)
     'lopatka': 'https://auth.robokassa.ru/merchant/Invoice/6tpCNibJT0mSBFpckMapkg',  # 1 490 ₽ (живая)
@@ -87,10 +88,10 @@ GUIDES = [
          meta='Самомассаж живота от Андрея Булатного: висцеральная терапия в домашних условиях, четыре видеоурока руками, лопаткой и мячом.'),
     dict(slug='pechen', word='ПЕЧЕНЬ', step=4,
          title='Здоровая печень и жёлчный пузырь',
-         card='Тюбажная система очищения печени и жёлчного пузыря + самомассаж живота. Система оздоровления гепатобилиарного тракта. Психосоматика заболеваний.',
-         lead='Тюбажная система очищения печени и жёлчного пузыря, система оздоровления гепатобилиарного тракта и разбор психосоматики. Бонусом — видеоуроки «Самомассаж живота».',
+         card='Тюбажная система очищения печени и жёлчного пузыря + «Самомассаж живота» и «Осознанное утро». Система оздоровления гепатобилиарного тракта. Психосоматика заболеваний.',
+         lead='Тюбажная система очищения печени и жёлчного пузыря, система оздоровления гепатобилиарного тракта и разбор психосоматики. Бонусом — «Самомассаж живота» и «Осознанное утро».',
          price=2990, img='pechen.jpg',
-         meta='Программа «Здоровая печень и жёлчный пузырь» от Андрея Булатного: тюбажная система очищения, оздоровление, психосоматика + бонус «Самомассаж живота».'),
+         meta='Программа «Здоровая печень и жёлчный пузырь» от Андрея Булатного: тюбажная система очищения, оздоровление, психосоматика + бонусы «Самомассаж живота» и «Осознанное утро».'),
     dict(slug='zheludok', word='ЖЕЛУДОК', step=5,
          title='Здоровый желудок и поджелудочная железа',
          card='Психосоматика заболеваний. Система оздоровления желудка и поджелудочной железы. Восстановление слизистой и повышение кислотности желудочного сока + комплексы «Осознанное утро» и «Самомассаж живота».',
@@ -521,12 +522,14 @@ def thanks_page(item, unlisted=True):
         kfile, khuman = FILES['kurs']
         pfile, phuman = FILES['pitanie']
         lfile, lhuman = FILES['pechen']
+        zfile, zhuman = FILES['zheludok']
         parts = [
             f'<li><a href="{root}files/{pfile}" download="{phuman}"><b>Рацион здорового человека</b></a> — PDF (15 стр.)</li>',
             f'<li><b>Самомассаж живота</b> — видео: {zhivot_download_links(root)}</li>',
             f'<li><a href="{root}files/{MORNING_VIDEO_FILE}" download="Осознанное утро.mp4"><b>Осознанное утро</b></a> — видеокомплекс (MP4)</li>',
             f'<li><a href="{root}files/{lfile}" download="{lhuman}"><b>Здоровая печень и жёлчный пузырь</b></a> — PDF (30 стр.)</li>',
-            f'<li><b>Антипаразитарная чистка и восстановление желудка</b> — включены целиком в основную методичку курса (123 стр.)</li>',
+            f'<li><a href="{root}files/{zfile}" download="{zhuman}"><b>Здоровый желудок и поджелудочная железа</b></a> — PDF (10 стр.)</li>',
+            f'<li><b>Антипаразитарная чистка</b> — включена целиком в основную методичку курса (123 стр.)</li>',
         ]
         block = f'''<div class="g-buy-btns" style="justify-content:center">
             <a class="btn btn-gold" href="{root}files/{kfile}" download="{khuman}">{ICONS['download']} Скачать методичку курса</a>
@@ -541,36 +544,22 @@ def thanks_page(item, unlisted=True):
         </ul>
         <div class="note">К антипаразитарной чистке переходят не сразу: сначала около пяти недель работаем с питанием, самомассажем и тюбажами. Пока не восстановлен отток жёлчи, чистка не даст полного результата.</div>
       </div>'''
-    elif slug == 'pechen':
-        fname, human = FILES['pechen']
+    elif slug in ('pechen', 'zheludok'):
+        fname, human = FILES[slug]
+        pages_note = '30 страниц' if slug == 'pechen' else '10 страниц'
         block = f'''<div class="g-buy-btns" style="justify-content:center">
             <a class="btn btn-gold" href="{root}files/{fname}" download="{human}">{ICONS['download']} Скачать программу (PDF)</a>
+            <a class="btn btn-dark-outline" href="{root}files/{MORNING_VIDEO_FILE}" download="Осознанное утро.mp4">{ICONS['download']} «Осознанное утро» (MP4)</a>
           </div>
-          <p class="btn-note" style="color:rgba(240,231,212,.55);text-align:center">Файл PDF (30 страниц) — откроется на телефоне и компьютере. Ниже — бонусные видеоуроки.</p>'''
+          <p class="btn-note" style="color:rgba(240,231,212,.55);text-align:center">Файл PDF ({pages_note}) откроется на телефоне и компьютере. Ниже — бонусные видеокомплексы.</p>'''
         extra = f'''
       <div class="article" style="margin:0 auto 34px">
-        <h2>Бонус: видеоуроки «Самомассаж живота»</h2>
-        <p>Вместе с программой «Здоровая печень и жёлчный пузырь» вам доступны для скачивания все четыре видеоурока по самомассажу живота:</p>
+        <h2>Бонусные видеокомплексы</h2>
+        <p>Вместе с программой «{title}» вам доступны для скачивания оба видеокомплекса:</p>
         <ul>
+          <li><a href="{root}files/{MORNING_VIDEO_FILE}" download="Осознанное утро.mp4"><b>Осознанное утро</b></a> — видеокомплекс (MP4)</li>
           <li><b>Самомассаж живота</b> — видео: {zhivot_download_links(root)}</li>
         </ul>
-      </div>'''
-    elif slug == 'zheludok':
-        pdf_btn = ''
-        if 'zheludok' in FILES:
-            fname, human = FILES['zheludok']
-            pdf_btn = f'''<a class="btn btn-gold" href="{root}files/{fname}" download="{human}" style="margin:0 0 12px">{ICONS['download']} Скачать методичку (PDF)</a>'''
-        morning_btn = f'''<a class="btn btn-gold" href="{root}files/{MORNING_VIDEO_FILE}" download="Осознанное утро.mp4" style="margin:0 0 12px">{ICONS['download']} Скачать «Осознанное утро»</a>'''
-        vids = ''.join(f'''
-            <a class="btn btn-dark-outline" href="{root}files/{v}" download style="margin:0 0 10px">
-              {ICONS['download']} Самомассаж живота · урок {i}{" — с мячом" if v == BALL_VIDEO else ""}
-            </a>''' for i, v in enumerate(VIDEO['zhivot'], 1))
-        block = f'''<div class="g-buy-btns" style="flex-direction:column;align-items:stretch;max-width:440px;margin:0 auto">{pdf_btn}{morning_btn}{vids}</div>
-          <p class="btn-note" style="color:rgba(240,231,212,.55);text-align:center">Бонусные видеокомплексы «Осознанное утро» и «Самомассаж живота» (4 урока) доступны для скачивания.</p>'''
-        if 'zheludok' not in FILES:
-            extra = f'''
-      <div class="article" style="margin:0 auto 34px">
-        <div class="note">Если вам нужна PDF-методичка программы «Здоровый желудок и поджелудочная железа» — напишите мне в <a href="{TG}">Telegram</a> или <a href="{WA_BOOK}">WhatsApp</a>, и я сразу отправлю файл лично.</div>
       </div>'''
     elif slug in VIDEO:
         vids = ''.join(f'''
