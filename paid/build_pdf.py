@@ -43,11 +43,12 @@ CONTENT_W = W_PAGE - 2 * MARGIN
 RADIUS = 3.2 * mm
 
 DOCS = {
-    'pitanie':  dict(title='Рацион питания', sub='Золотые правила здорового пищеварения'),
+    'pitanie':  dict(title='Рацион здорового человека', sub='Основные принципы и методы здорового пищеварения'),
     'limfa':    dict(title='Лимфодренажный протокол', sub='30-дневная система очищения и снятия отёчности'),
     'tubazh':   dict(title='Тюбажная система очищения', sub='Три вида тюбажей для печени и жёлчного пузыря'),
+    'pechen':   dict(title='Здоровая печень и жёлчный пузырь', sub='Тюбажная система очищения · оздоровление · психосоматика'),
     'parazity': dict(title='Антипаразитарная чистка', sub='Безмедикаментозная программа на 2,5–3 месяца'),
-    'kurs':     dict(title='Курс по восстановлению ЖКТ', sub='Полная система: питание · самомассаж · лимфа · тюбажи · чистка'),
+    'kurs':     dict(title='Курс по восстановлению ЖКТ', sub='Полная система оздоровления всех систем организма и антипаразитарная чистка'),
 }
 
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -665,10 +666,22 @@ def emf_text(path):
 def docx_paragraphs(fn, slug=''):
     rels = extract_media(fn, slug) if slug else {}
     with zipfile.ZipFile(fn) as z:
+        heading_styles = set()
+        if 'word/styles.xml' in z.namelist():
+            sroot = ET.fromstring(z.read('word/styles.xml'))
+            for st in sroot.findall('w:style', NS):
+                sid = st.get('{%s}styleId' % W, '')
+                nm_el = st.find('w:name', NS)
+                nm = (nm_el.get('{%s}val' % W, '') if nm_el is not None else '').lower()
+                if any(k in nm for k in ('heading', 'title', 'заголовок')):
+                    heading_styles.add(sid)
         root = ET.fromstring(z.read('word/document.xml'))
     out = []
     for p in root.iter('{%s}p' % W):
         is_list = p.find('.//w:pPr/w:numPr', NS) is not None
+        pstyle_el = p.find('.//w:pPr/w:pStyle', NS)
+        pstyle = pstyle_el.get('{%s}val' % W, '') if pstyle_el is not None else ''
+        is_heading = (pstyle in heading_styles) or any(k in pstyle.lower() for k in ('heading', 'title', 'заголовок'))
         lines, cur, bolds = [], [], []
         for r in p.findall('.//w:r', NS):
             bold = r.find('.//w:rPr/w:b', NS) is not None
@@ -694,7 +707,7 @@ def docx_paragraphs(fn, slug=''):
                 continue
             t = text.strip()
             if not t: continue
-            allbold = bool(bl) and all(bl)
+            allbold = is_heading or (bool(bl) and all(bl))
             letters = [c for c in t if c.isalpha()]
             allcaps = len(letters) > 3 and all(c.upper() == c for c in letters)
             out.append((is_list, allbold, allcaps, t))
@@ -948,9 +961,10 @@ def build(slug):
 
 # копия для клиента с человеческими именами — папка на Рабочем столе
 EXPORT_NAMES = {
-    'pitanie': 'Рацион питания.pdf',
+    'pitanie': 'Рацион здорового человека.pdf',
     'limfa': 'Лимфодренажный протокол.pdf',
     'tubazh': 'Тюбажная система очищения.pdf',
+    'pechen': 'Здоровая печень и жёлчный пузырь.pdf',
     'parazity': 'Антипаразитарная чистка.pdf',
     'kurs': 'Курс по восстановлению ЖКТ.pdf',
 }
