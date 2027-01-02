@@ -48,16 +48,15 @@ VIDEO = {
 PAY = {
     # ВНИМАНИЕ: ссылка меняется при любом сохранении виджета в Робокассе.
     # После правок в кабинете нужно взять новые ссылки и обновить здесь.
-    # 31.12.2026: Рацион стал бесплатным бонусом; Сопровождение (19 990 ₽) по решению Андрея
-    # идёт напрямую через мессенджеры; Самомассаж (1 990 ₽), Печень (2 990 ₽) и Желудок (2 490 ₽)
-    # ждут новых ссылок Робокассы.
-    'pitanie':  None,  # бесплатно
-    'zhivot':   None,  # 1 990 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/zhivot/)
-    'pechen':   None,  # 2 990 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/pechen/)
-    'zheludok': None,  # 2 490 ₽ — ждёт новой ссылки Робокассы (выдача: /spasibo/zheludok/)
-    'kurs':     'https://auth.robokassa.ru/merchant/Invoice/b89cZaaTBkiDRNgC5Fs1Iw',   # 14 990 ₽ (живая)
-    'osoznannoe-utro': 'https://auth.robokassa.ru/merchant/Invoice/FBncRWElVku9_S-q0h6hgw',  # 990 ₽ (живая)
-    'lopatka': 'https://auth.robokassa.ru/merchant/Invoice/6tpCNibJT0mSBFpckMapkg',  # 1 490 ₽ (живая)
+    # 02.01.2027: все 6 платных позиций на актуальных ссылках Робокассы (проверены живьём).
+    # Рацион — бесплатный бонус; Сопровождение (19 990 ₽) по решению Андрея — через мессенджеры.
+    'pitanie':         None,  # бесплатно
+    'zhivot':          'https://auth.robokassa.ru/merchant/Invoice/OCs-G-RrHEiAu13_Lkwq-Q',   # 1 990 ₽ → /spasibo/zhivot/
+    'pechen':          'https://auth.robokassa.ru/merchant/Invoice/8NiFGWqDzEK_kEeRpi7LJw',   # 2 990 ₽ → /spasibo/pechen/
+    'zheludok':        'https://auth.robokassa.ru/merchant/Invoice/yFyCoKyaLkqqTRuLF3Pdtg',   # 2 490 ₽ → /spasibo/zheludok/
+    'kurs':            'https://auth.robokassa.ru/merchant/Invoice/yeSCwIGVD0ilqIssKEJV_Q',   # 14 990 ₽ → /spasibo/kurs/
+    'osoznannoe-utro': 'https://auth.robokassa.ru/merchant/Invoice/FBncRWElVku9_S-q0h6hgw',   # 990 ₽
+    'lopatka':         'https://auth.robokassa.ru/merchant/Invoice/6tpCNibJT0mSBFpckMapkg',   # 1 490 ₽
 }
 
 MORNING_SLUG = 'osoznannoe-utro'
@@ -335,7 +334,7 @@ def buy_note(g):
     if g.get('free'):
         return 'Пособие PDF (15 страниц) открывается на телефоне и компьютере. Подписывайтесь на Telegram-канал — там много полезной информации.'
     if PAY.get(g['slug']):
-        return 'Оплата картой или через СБП. Сразу после оплаты файл придёт вам на почту, чек — автоматически.'
+        return 'Оплата картой или через СБП. Сразу после оплаты откроется страница с материалами, а чек придёт на почту.'
     return 'Напишете в удобный мессенджер — я отвечу лично, пришлю реквизиты и сразу после оплаты отправлю материал.'
 
 def also_read(g):
@@ -383,7 +382,9 @@ def guide_page(g, extra_result_html='', article_html=''):
         eyebrow = f'Практическая программа · шаг {g["step"]} из 5'
         price_block = f'<p class="g-price-big">{fmt(g["price"])} ₽ <small>единоразово, материал остаётся у вас</small></p>'
         bb_title = f'Готовы забрать «{g["title"]}»?'
-        bb_desc = 'Напишите мне в WhatsApp или Telegram — отвечу лично и после оплаты сразу пришлю программу.'
+        bb_desc = ('Оплата картой или через СБП. Сразу после оплаты откроется страница выдачи со всеми материалами программы, а чек придёт на почту.'
+                   if PAY.get(g['slug']) else
+                   'Напишите мне в WhatsApp или Telegram — отвечу лично и после оплаты сразу пришлю программу.')
         bb_price = f'{fmt(g["price"])} ₽'
         sticky_price = f'{fmt(g["price"])} ₽'
         sticky_btn = f'<a class="btn btn-gold" href="{PAY.get(g["slug"]) or wa_url}" target="_blank" rel="noopener">Купить</a>'
